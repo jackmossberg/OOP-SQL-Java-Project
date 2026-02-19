@@ -7,6 +7,25 @@ public class TransactionDAO {
     private final String USER = "postgres";
     private final String PASS = "001272360";
 
+    public void update(int id, String new_desc, double new_amount) {
+        String sql = "UPDATE transactions SET description = ?, amount = ? WHERE id = ?";
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASS);
+             PreparedStatement stmt = conn.prepareStatement(sql)
+        ) {
+            stmt.setString(1, new_desc);
+            stmt.setDouble(2, new_amount);
+            stmt.setInt(3, id);
+
+            int rowsAffected = stmt.executeUpdate();
+            if (rowsAffected > 0)
+                System.out.println("transaction was updated successfully.");
+            else
+                System.out.println("no transaction found with specified ID: " + id);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
     public void create(Transaction t) {
         String sql =
                 "INSERT INTO transactions (description, amount, category, is_income) VALUES (?, ?, ?, ?)";
